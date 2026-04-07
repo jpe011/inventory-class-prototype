@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Inventory Types — AuditBoard</title>
+<style>
+  :root {
+    --luna-gray-50: #f8fafc; --luna-gray-100: #f1f5f9; --luna-gray-200: #e2e8f0;
+    --luna-gray-300: #cbd5e1; --luna-gray-400: #828ca3; --luna-gray-500: #64748b;
+    --luna-gray-600: #475569; --luna-gray-700: #334155; --luna-gray-800: #1e293b;
+    --luna-gray-900: #0f172a;
+    --luna-blue-50: #f2f8ff; --luna-blue-100: #dbeaff; --luna-blue-200: #c0d8fa;
+    --luna-blue-400: #508ee7; --luna-blue-500: #3172e3; --luna-blue-600: #1f5dd8;
+    --luna-blue-700: #0e48a1;
+    --luna-green-50: #e3fcec; --luna-green-100: #c6fdd9; --luna-green-400: #429f59;
+    --luna-green-500: #36844a; --luna-green-600: #26603b;
+    --luna-orange-50: #fff5e8; --luna-orange-100: #ffeacf; --luna-orange-300: #ffa94d;
+    --luna-orange-400: #ea6706; --luna-orange-500: #cc4e00;
+    --luna-teal-50: #f3fafb; --luna-teal-100: #e3f0f2; --luna-teal-200: #c9ecee;
+    --luna-teal-400: #3f85b4; --luna-teal-500: #266c92; --luna-teal-600: #0e5371;
+    --luna-teal-700: #0c3f5c;
+    --luna-purple-100: #e5ddfa; --luna-purple-500: #6931e3;
+    --luna-white: #ffffff;
+    --luna-fontFamily: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --luna-font-100: normal normal 400 normal 0.75rem / 1.5 var(--luna-fontFamily);
+    --luna-font-200: normal normal 400 normal 0.875rem / 1.5 var(--luna-fontFamily);
+    --luna-font-300: normal normal 400 normal 1rem / 1.4 var(--luna-fontFamily);
+    --luna-font-400: normal normal 400 normal 1.125rem / 1.2 var(--luna-fontFamily);
+    --luna-font-500: normal normal 400 normal 1.5rem / 1.2 var(--luna-fontFamily);
+    --luna-radius-sm: 0.25rem; --luna-radius-md: 0.5rem; --luna-radius-lg: 0.75rem;
+    --luna-radius-full: 9999px;
+    --luna-shadow-100: 0 2px 4px hsl(214deg 98% 25% / 11%), 0 0 4px hsl(210deg 98% 25% / 6%);
+    --luna-shadow-200: 0 4px 8px hsl(214deg 98% 25% / 11%), 0 0 12px hsl(210deg 98% 25% / 6%);
+    --luna-shadow-300: 0 8px 16px hsl(214deg 98% 25% / 11%), 0 0 24px hsl(210deg 98% 25% / 6%);
+    --luna-shadow-quick-view: -8px 0 16px 2px hsl(213deg 78% 25% / 21%), 0 2px 4px hsl(214deg 98% 25% / 11%);
+    --luna-view-padding-x: 2rem;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--luna-fontFamily); font: var(--luna-font-200); color: var(--luna-gray-900); background: var(--luna-white); }
+
+  /* ═══ LAYOUT ═══ */
+  .Layout {
+    height: 100vh; display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+    grid-template-rows: 3.125rem minmax(0, 1fr);
+    grid-template-areas: "navigation tabs" "navigation body";
+  }
+
+  /* ── Navigation ── */
+  .navigation {
+    grid-area: navigation; background: var(--luna-gray-900);
+    display: flex; flex-direction: column; align-items: center;
+    padding: 0.5rem 0.5rem 1.5rem; gap: 0.25rem; z-index: 100;
+  }
+  .nav-logo {
+    width: 2.5rem; height: 2.5rem; background: var(--luna-teal-500);
+    border-radius: var(--luna-radius-md); display: flex; align-items: center;
+    justify-content: center; margin-bottom: 0.75rem; flex-shrink: 0;
+  }
+  .nav-modules { display: flex; flex-direction: column; gap: 0.25rem; flex: 1; }
+  .nav-item {
+    width: 2.5rem; height: 2.5rem; border-radius: var(--luna-radius-sm);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--luna-gray-400); cursor: pointer; transition: background 0.12s, color 0.12s;
+    position: relative;
+  }
+  .nav-item:hover { background: var(--luna-teal-700); color: white; }
+  .nav-item.active { background: var(--luna-teal-500); color: white; }
+  .nav-item[data-tooltip]:hover::after {
+    content: attr(data-tooltip); position: absolute; left: calc(100% + 8px); top: 50%;
+    transform: translateY(-50%); background: var(--luna-gray-800); color: white;
+    font: var(--luna-font-100); font-weight: 500; padding: 4px 8px;
+    border-radius: var(--luna-radius-sm); white-space: nowrap; z-index: 200;
+  }
+  .nav-spacer { flex: 1; }
+  .nav-system { display: flex; flex-direction: column; gap: 0.25rem; }
+
+  /* ── Tabs bar ── */
+  .tabs-bar {
+    grid-area: tabs; background: var(--luna-white);
+    border-bottom: 1px solid var(--luna-gray-200);
+    display: flex; align-items: center; padding: 0 var(--luna-view-padding-x);
+    font: var(--luna-font-200); gap: 0.5rem;
+  }
+  .breadcrumb { display: flex; align-items: center; gap: 0.375rem; color: var(--luna-gray-500); }
+  .breadcrumb a { color: var(--luna-gray-500); text-decoration: none; }
+  .breadcrumb a:hover { color: var(--luna-teal-500); }
+  .breadcrumb .sep { color: var(--luna-gray-300); font-size: 0.75rem; }
+  .breadcrumb .current { color: var(--luna-gray-800); font-weight: 500; }
+
+  /* ── Body ── */
+  .body {
+    grid-area: body; overflow: hidden; background: var(--luna-gray-50);
+    position: relative; display: flex;
+  }
+
+  .body-main { flex: 1; overflow: auto; display: flex; flex-direction: column; }
+
+  /* ── List View Layout ── */
+  .list-view-header {
+    padding: 2rem var(--luna-view-padding-x) 1rem;
+    display: grid; grid-template-columns: minmax(0, 1fr) auto;
+    align-items: flex-start; gap: 0 2rem; background: white;
+    position: sticky; top: 0; z-index: 10;
+  }
+  .list-view-heading { font: var(--luna-font-500); font-weight: 600; white-space: nowrap; }
+  .list-view-actions { display: flex; gap: 0.5rem; align-items: center; }
+
+  /* ── Buttons ── */
+  .btn {
+    display: inline-flex; align-items: center; gap: 0.375rem;
+    padding: 0.4375rem 0.875rem; font: var(--luna-font-200); font-weight: 500;
+    border-radius: var(--luna-radius-sm); border: 1px solid transparent;
+    cursor: pointer; transition: background 0.1s; white-space: nowrap;
+  }
+  .btn-lg { padding: 0.5625rem 1rem; }
+  .btn-blue { background: var(--luna-blue-500); color: white; }
+  .btn-blue:hover { background: var(--luna-blue-600); }
+  .btn-teal { background: var(--luna-teal-500); color: white; }
+  .btn-teal:hover { background: var(--luna-teal-600); }
+  .btn-white { background: white; color: var(--luna-gray-700); border-color: var(--luna-gray-300); }
+  .btn-white:hover { background: var(--luna-gray-50); }
+  .btn-ghost { background: transparent; color: var(--luna-gray-600); }
+  .btn-ghost:hover { background: var(--luna-gray-100); }
+  .btn-sm { padding: 0.3125rem 0.625rem; font: var(--luna-font-100); font-weight: 500; }
+
+  /* Suggestion review button with count badge */
+  .btn-suggest {
+    background: var(--luna-teal-50); color: var(--luna-teal-600);
+    border-color: var(--luna-teal-200); font-weight: 600;
+  }
+  .btn-suggest:hover { background: var(--luna-teal-100); }
+  .btn-count {
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--luna-teal-500); color: white;
+    font: var(--luna-font-100); font-weight: 700;
+    min-width: 1.25rem; height: 1.25rem; border-radius: var(--luna-radius-full);
+    padding: 0 0.3rem;
+  }
+
+  /* ── SchemaTable ── */
+  .schema-table { background: var(--luna-white); flex: 1; display: flex; flex-direction: column; }
+
+  .schema-table-header {
+    position: sticky; top: 0; z-index: 4; background: var(--luna-white);
+    border-bottom: 1px solid var(--luna-gray-200);
+  }
+
+  .schema-table-toolbar {
+    display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem;
+    border-bottom: 1px solid var(--luna-gray-200);
+  }
+
+  .schema-table-search {
+    display: flex; align-items: center; gap: 0.5rem;
+    background: var(--luna-white); border: 1px solid var(--luna-gray-300);
+    border-radius: var(--luna-radius-sm); padding: 0.375rem 0.5rem;
+    font: var(--luna-font-200); color: var(--luna-gray-500); min-width: 14rem;
+  }
+  .schema-table-search:focus-within { border-color: var(--luna-teal-500); }
+  .schema-table-search input {
+    border: none; outline: none; font: inherit; color: var(--luna-gray-900);
+    background: transparent; width: 100%;
+  }
+
+  table { width: 100%; border-collapse: collapse; }
+  thead { background: var(--luna-white); }
+  th {
+    padding: 0.5rem; text-align: left; font: var(--luna-font-100); font-weight: 600;
+    color: var(--luna-gray-500); letter-spacing: 0.04em; text-transform: uppercase;
+    border-bottom: 1px solid var(--luna-gray-200); white-space: nowrap;
+  }
+  td {
+    padding: 0.5rem; border-top: 1px solid var(--luna-gray-200);
+    font: var(--luna-font-200); color: var(--luna-gray-800); vertical-align: middle;
+    background: var(--luna-white);
+  }
+  tr:hover td { background: var(--luna-gray-50); }
+  tr.selected td { background: var(--luna-teal-50); }
+
+  .cell-link { color: var(--luna-teal-500); text-decoration: none; font-weight: 500; }
+  .cell-link:hover { text-decoration: underline; color: var(--luna-teal-600); }
+  .cell-muted { color: var(--luna-gray-500); }
+
+  /* ── Badge ── */
+  .badge {
+    display: inline-flex; align-items: center; padding: 0.125rem 0.5rem;
+    border-radius: var(--luna-radius-full); font: var(--luna-font-100); font-weight: 600;
+    letter-spacing: 0.03em; text-transform: uppercase; white-space: nowrap;
+  }
+  .badge-gray { background: var(--luna-gray-100); color: var(--luna-gray-600); }
+  .badge-blue { background: var(--luna-blue-100); color: var(--luna-blue-700); }
+  .badge-teal { background: var(--luna-teal-100); color: var(--luna-teal-600); }
+  .badge-green { background: var(--luna-green-100); color: var(--luna-green-600); }
+  .badge-orange { background: var(--luna-orange-100); color: var(--luna-orange-500); }
+  .badge-purple { background: var(--luna-purple-100); color: var(--luna-purple-500); }
+
+  /* ── Suggestion chip ── */
+  .suggestion-chip {
+    display: inline-flex; align-items: center; gap: 0.3125rem;
+    background: var(--luna-teal-50); border: 1px solid var(--luna-teal-200);
+    color: var(--luna-teal-600); padding: 0.1875rem 0.5rem 0.1875rem 0.375rem;
+    border-radius: var(--luna-radius-full); font: var(--luna-font-100); font-weight: 600;
+    cursor: pointer; transition: background 0.1s;
+    letter-spacing: 0.02em; text-transform: uppercase;
+  }
+  .suggestion-chip:hover { background: var(--luna-teal-100); }
+  .suggestion-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--luna-teal-500); flex-shrink: 0; }
+
+  /* ── Notice ── */
+  .notice {
+    display: flex; align-items: flex-start; gap: 0.625rem;
+    padding: 0.75rem 1rem; border-radius: var(--luna-radius-md);
+    font: var(--luna-font-200); line-height: 1.5;
+  }
+  .notice-blue { background: var(--luna-blue-50); border: 1px solid var(--luna-blue-200); color: var(--luna-blue-700); }
+  .notice-teal { background: var(--luna-teal-50); border: 1px solid var(--luna-teal-200); color: var(--luna-teal-600); }
+  .notice-icon { flex-shrink: 0; margin-top: 1px; }
+  .notice-body { flex: 1; }
+  .notice-title { font-weight: 600; margin-bottom: 2px; }
+
+  /* ═══ QUICK VIEW (right-side drawer) ═══ */
+  .quickview-overlay {
+    position: absolute; inset: 0; z-index: 50;
+    background: rgba(15,23,42,0.12);
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  .quickview-overlay.open { opacity: 1; pointer-events: all; }
+
+  .quickview {
+    position: absolute; top: 0; right: 0; bottom: 0;
+    width: 40rem; max-width: calc(100% - 2rem);
+    background: white; border-left: 1px solid var(--luna-gray-200);
+    box-shadow: var(--luna-shadow-quick-view);
+    z-index: 51;
+    transform: translateX(100%);
+    transition: transform 0.25s cubic-bezier(0.32, 0.87, 0.32, 1);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  .quickview-overlay.open .quickview { transform: translateX(0); }
+
+  .quickview-header {
+    padding: 1.25rem 1.5rem 1rem;
+    border-bottom: 1px solid var(--luna-gray-200);
+    display: flex; align-items: flex-start; justify-content: space-between;
+    flex-shrink: 0;
+  }
+
+  .quickview-header-left { flex: 1; }
+
+  .quickview-pretitle {
+    font: var(--luna-font-100); font-weight: 600; color: var(--luna-gray-500);
+    text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.25rem;
+  }
+
+  .quickview-title { font: var(--luna-font-400); font-weight: 600; color: var(--luna-gray-900); }
+
+  .quickview-close {
+    background: none; border: none; cursor: pointer; color: var(--luna-gray-400);
+    padding: 0.25rem; border-radius: var(--luna-radius-sm); display: flex;
+    margin-top: 0.125rem;
+  }
+  .quickview-close:hover { background: var(--luna-gray-100); color: var(--luna-gray-700); }
+
+  .quickview-body {
+    flex: 1; overflow-y: auto; padding: 1.25rem 1.5rem;
+    display: flex; flex-direction: column; gap: 1.25rem;
+  }
+
+  .quickview-context {
+    font: var(--luna-font-200); color: var(--luna-gray-600); line-height: 1.6;
+  }
+
+  .quickview-stats { display: flex; gap: 0.625rem; }
+
+  .qv-stat {
+    flex: 1; background: var(--luna-gray-50); border: 1px solid var(--luna-gray-200);
+    border-radius: var(--luna-radius-md); padding: 0.75rem 1rem;
+    text-align: center;
+  }
+  .qv-stat-val { font: var(--luna-font-400); font-weight: 700; line-height: 1.2; }
+  .qv-stat-label { font: var(--luna-font-100); color: var(--luna-gray-500); margin-top: 0.125rem; }
+
+  .quickview-section-label {
+    font: var(--luna-font-100); font-weight: 600; color: var(--luna-gray-500);
+    text-transform: uppercase; letter-spacing: 0.06em;
+  }
+
+  /* ── Suggestion cards (in quickview) ── */
+  .suggestion-card {
+    border: 1px solid var(--luna-gray-200); border-radius: var(--luna-radius-md);
+    overflow: hidden; transition: border-color 0.1s;
+  }
+  .suggestion-card.card-selected { border-color: var(--luna-teal-400); }
+
+  .suggestion-card-header {
+    padding: 0.75rem 1rem;
+    display: flex; align-items: center; gap: 0.75rem;
+    background: var(--luna-white);
+    cursor: pointer;
+    transition: background 0.1s;
+  }
+  .suggestion-card-header:hover { background: var(--luna-gray-50); }
+
+  .suggestion-card.card-selected .suggestion-card-header { background: var(--luna-teal-50); }
+
+  .suggestion-card-name { font: var(--luna-font-200); font-weight: 600; flex: 1; }
+
+  .suggestion-card-arrow {
+    display: flex; align-items: center; gap: 0.375rem;
+    font: var(--luna-font-100);
+  }
+
+  .suggestion-card-detail {
+    padding: 0.625rem 1rem 0.75rem;
+    border-top: 1px solid var(--luna-gray-100);
+    background: var(--luna-gray-50);
+    display: flex; align-items: center; gap: 0.75rem;
+  }
+
+  .suggestion-card-reason {
+    font: var(--luna-font-100); color: var(--luna-gray-500); line-height: 1.4; flex: 1;
+  }
+
+  .confidence-high { color: var(--luna-green-500); font-weight: 600; font: var(--luna-font-100); font-weight: 600; white-space: nowrap; }
+  .confidence-medium { color: var(--luna-orange-400); font-weight: 600; font: var(--luna-font-100); font-weight: 600; white-space: nowrap; }
+
+  .quickview-footer {
+    padding: 1rem 1.5rem;
+    border-top: 1px solid var(--luna-gray-200);
+    display: flex; align-items: center; justify-content: space-between;
+    flex-shrink: 0; background: white;
+  }
+
+  .quickview-footer-left { font: var(--luna-font-200); color: var(--luna-gray-600); }
+
+  .quickview-footer-right { display: flex; gap: 0.5rem; }
+
+  /* ── Checkbox ── */
+  .checkbox {
+    width: 1rem; height: 1rem; border: 1.5px solid var(--luna-gray-400);
+    border-radius: 3px; display: flex; align-items: center; justify-content: center;
+    cursor: pointer; flex-shrink: 0; background: white;
+    transition: background 0.1s, border-color 0.1s;
+  }
+  .checkbox.checked { background: var(--luna-teal-500); border-color: var(--luna-teal-500); }
+
+  /* ── Edit page ── */
+  .edit-view-header {
+    padding: 2rem var(--luna-view-padding-x) 1rem;
+    display: grid; grid-template-columns: minmax(0, 1fr) auto;
+    align-items: flex-start; gap: 0 2rem; background: white;
+    position: sticky; top: 0; z-index: 10;
+  }
+  .edit-view-back {
+    font: var(--luna-font-200); color: var(--luna-teal-500);
+    text-decoration: none; display: inline-block; margin-bottom: 0.25rem;
+  }
+  .edit-view-back:hover { text-decoration: underline; }
+  .edit-heading { font: var(--luna-font-500); font-weight: 600; }
+
+  .edit-view { padding: 1rem var(--luna-view-padding-x); max-width: 50rem; }
+
+  .inline-suggestion {
+    display: flex; align-items: flex-start; gap: 0.75rem;
+    padding: 0.875rem 1rem; background: var(--luna-teal-50);
+    border: 1px solid var(--luna-teal-200); border-radius: var(--luna-radius-md);
+    margin-bottom: 1rem;
+  }
+  .inline-suggestion-icon {
+    width: 2rem; height: 2rem; flex-shrink: 0;
+    background: var(--luna-teal-100); border-radius: var(--luna-radius-sm);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--luna-teal-600);
+  }
+  .inline-suggestion-body { flex: 1; }
+  .inline-suggestion-title { font: var(--luna-font-200); font-weight: 600; color: var(--luna-teal-700); margin-bottom: 0.125rem; }
+  .inline-suggestion-desc { font: var(--luna-font-200); color: var(--luna-teal-600); line-height: 1.5; }
+  .inline-suggestion-actions { display: flex; gap: 0.5rem; margin-top: 0.625rem; }
+
+  .form-section { background: var(--luna-white); border-radius: var(--luna-radius-md); padding: 1rem; }
+  .form-section-heading { font: var(--luna-font-300); font-weight: 600; margin-bottom: 1rem; }
+  .field-row {
+    display: grid; grid-template-columns: 10rem minmax(0, 1fr);
+    align-items: center; gap: 1rem; padding: 0.625rem 0;
+    border-bottom: 1px solid var(--luna-gray-100);
+  }
+  .field-row:last-child { border-bottom: none; }
+  .field-label { font: var(--luna-font-200); font-weight: 500; color: var(--luna-gray-700); text-align: right; }
+  .field-input {
+    padding: 0.4375rem 0.625rem; border: 1px solid var(--luna-gray-300);
+    border-radius: var(--luna-radius-sm); font: var(--luna-font-200);
+    color: var(--luna-gray-900); background: white; width: 100%; max-width: 20rem;
+  }
+  .field-input:focus { outline: none; border-color: var(--luna-teal-500); box-shadow: 0 0 0 2px var(--luna-teal-100); }
+  .field-input-disabled { background: var(--luna-gray-50); color: var(--luna-gray-500); cursor: not-allowed; }
+  .field-hint { font: var(--luna-font-100); color: var(--luna-gray-500); margin-top: 0.25rem; }
+  select.field-input { cursor: pointer; }
+
+  /* ── Modal ── */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(15,23,42,0.45);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 0.12s;
+  }
+  .modal-backdrop.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: white; border-radius: var(--luna-radius-lg);
+    box-shadow: var(--luna-shadow-300); width: 28rem; max-width: 95vw;
+    overflow: hidden; border-top: 3px solid var(--luna-teal-500);
+    transform: scale(0.97) translateY(4px); transition: transform 0.12s;
+  }
+  .modal-backdrop.open .modal { transform: scale(1) translateY(0); }
+  .modal-header {
+    padding: 1.125rem 1.25rem 1rem;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .modal-title { font: var(--luna-font-300); font-weight: 600; }
+  .modal-close {
+    background: none; border: none; cursor: pointer;
+    color: var(--luna-gray-400); padding: 4px; border-radius: var(--luna-radius-sm); display: flex;
+  }
+  .modal-close:hover { background: var(--luna-gray-100); color: var(--luna-gray-700); }
+  .modal-body { padding: 0 1.25rem 1.25rem; display: flex; flex-direction: column; gap: 0.75rem; }
+  .modal-change-row {
+    display: flex; align-items: center; gap: 0.625rem; padding: 0.75rem;
+    background: var(--luna-gray-50); border-radius: var(--luna-radius-md);
+    border: 1px solid var(--luna-gray-200);
+  }
+  .modal-change-label { font: var(--luna-font-100); color: var(--luna-gray-600); margin-bottom: 0.125rem; }
+  .modal-change-val { font: var(--luna-font-200); font-weight: 600; }
+  .modal-arrow { color: var(--luna-gray-400); flex-shrink: 0; }
+  .modal-footer {
+    padding: 0.875rem 1.25rem; border-top: 1px solid var(--luna-gray-100);
+    display: flex; justify-content: flex-end; gap: 0.5rem;
+  }
+
+  /* ── Page visibility ── */
+  .page { display: none; }
+  .page.active { display: flex; flex-direction: column; height: 100%; }
+
+  /* ── Toast ── */
+  #toast {
+    position: fixed; bottom: 1.5rem; right: 1.5rem;
+    background: var(--luna-gray-900); color: white;
+    padding: 0.75rem 1.125rem; border-radius: var(--luna-radius-md);
+    font: var(--luna-font-200); box-shadow: var(--luna-shadow-300);
+    display: flex; align-items: center; gap: 0.625rem;
+    opacity: 0; transform: translateY(8px);
+    transition: opacity 0.2s, transform 0.2s;
+    pointer-events: none; z-index: 2000;
+  }
+
+  .content-banner { margin: 0 var(--luna-view-padding-x); padding-bottom: 1rem; background: white; }
+</style>
+</head>
+<body>
+
+<div class="Layout">
+  <!-- ── Navigation ── -->
+  <nav class="navigation">
+    <div class="nav-logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div>
+    <div class="nav-modules">
+      <div class="nav-item" data-tooltip="Dashboard"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div>
+      <div class="nav-item" data-tooltip="Controls"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></div>
+      <div class="nav-item" data-tooltip="ITRM"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
+      <div class="nav-item" data-tooltip="TPRM"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg></div>
+    </div>
+    <div class="nav-spacer"></div>
+    <div class="nav-system">
+      <div class="nav-item active" data-tooltip="Settings"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09a1.65 1.65 0 00-1.08-1.51 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001.08 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1.08z"/></svg></div>
+      <div class="nav-item" data-tooltip="Help"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+    </div>
+  </nav>
+
+  <!-- ── Tabs ── -->
+  <div class="tabs-bar">
+    <div class="breadcrumb">
+      <a href="#">Admin</a><span class="sep">›</span>
+      <a href="#">Inventory</a><span class="sep">›</span>
+      <span class="current" id="breadcrumb-current">Inventory Types</span>
+    </div>
+  </div>
+
+  <!-- ── Body ── -->
+  <div class="body">
+
+    <!-- ═══════════════════════════════
+         PAGE: LIST
+    ═══════════════════════════════ -->
+    <div class="page active" id="page-list">
+      <div class="body-main">
+        <div class="list-view-header">
+          <div class="list-view-heading">Inventory Types</div>
+          <div class="list-view-actions">
+            <button class="btn btn-suggest" onclick="openQuickview()">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9.66 4H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V6a2 2 0 00-2-2h-5.66"/><path d="M14 2H10a1 1 0 000 2h4a1 1 0 000-2z"/></svg>
+              Review Suggestions
+              <span class="btn-count">4</span>
+            </button>
+            <button class="btn btn-blue btn-lg">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Create Type
+            </button>
+          </div>
+        </div>
+
+        <div class="schema-table">
+          <div class="schema-table-header">
+            <div class="schema-table-toolbar">
+              <div class="schema-table-search">
+                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" placeholder="Search types…" />
+              </div>
+              <div style="flex:1"></div>
+              <button class="btn btn-ghost btn-sm"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg> Filter</button>
+              <button class="btn btn-ghost btn-sm"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg> Columns</button>
+            </div>
+          </div>
+          <table>
+            <thead><tr>
+              <th style="width:26%;padding-left:1rem;">Name</th>
+              <th style="width:14%;">Current Class</th>
+              <th style="width:18%;">Suggestion</th>
+              <th style="width:18%;">Allowed On</th>
+              <th style="width:10%;">Built-in</th>
+              <th style="width:8%;">Order</th>
+              <th style="width:6%;"></th>
+            </tr></thead>
+            <tbody>
+              <tr>
+                <td style="padding-left:1rem;"><a class="cell-link" onclick="showPage('edit-applications');return false;" href="#">Applications</a></td>
+                <td><span class="badge badge-gray">General</span></td>
+                <td><span class="suggestion-chip" onclick="openModal('applications')"><span class="suggestion-dot"></span>→ IT System</span></td>
+                <td class="cell-muted">ITRM, Controls</td>
+                <td><span class="badge badge-gray">No</span></td>
+                <td class="cell-muted">3</td>
+                <td><button class="btn btn-ghost btn-sm" style="padding:3px 5px;">···</button></td>
+              </tr>
+              <tr>
+                <td style="padding-left:1rem;"><a class="cell-link" onclick="showPage('edit-vendors');return false;" href="#">Third Party Vendors</a></td>
+                <td><span class="badge badge-gray">General</span></td>
+                <td><span class="suggestion-chip" onclick="openModal('vendors')"><span class="suggestion-dot"></span>→ Vendor</span></td>
+                <td class="cell-muted">TPRM, Controls</td>
+                <td><span class="badge badge-gray">No</span></td>
+                <td class="cell-muted">5</td>
+                <td><button class="btn btn-ghost btn-sm" style="padding:3px 5px;">···</button></td>
+              </tr>
+              <tr>
+                <td style="padding-left:1rem;"><a class="cell-link" href="#">Regional Offices</a></td>
+                <td><span class="badge badge-gray">General</span></td>
+                <td><span class="suggestion-chip" onclick="openModal('offices')"><span class="suggestion-dot"></span>→ Location</span></td>
+                <td class="cell-muted">—</td>
+                <td><span class="badge badge-gray">No</span></td>
+                <td class="cell-muted">6</td>
+                <td><button class="btn btn-ghost btn-sm" style="padding:3px 5px;">···</button></td>
+              </tr>
+              <tr>
+                <td style="padding-left:1rem;"><a class="cell-link" href="#">Departments</a></td>
+                <td><span class="badge badge-gray">General</span></td>
+                <td><span class="suggestion-chip" onclick="openModal('departments')"><span class="suggestion-dot"></span>→ Business Unit</span></td>
+                <td class="cell-muted">Controls</td>
+                <td><span class="badge badge-gray">No</span></td>
+                <td class="cell-muted">7</td>
+                <td><button class="btn btn-ghost btn-sm" style="padding:3px 5px;">···</button></td>
+              </tr>
+              <tr>
+                <td style="padding-left:1rem;"><a class="cell-link" href="#">IT Assets</a></td>
+                <td><span class="badge badge-teal">IT System</span></td>
+                <td class="cell-muted">—</td>
+                <td class="cell-muted">ITRM</td>
+                <td><span class="badge badge-blue">Yes</span></td>
+                <td class="cell-muted">1</td>
+                <td><button class="btn btn-ghost btn-sm" style="padding:3px 5px;">···</button></td>
+              </tr>
+              <tr>
+                <td style="padding-left:1rem;"><a class="cell-link" href="#">Business Units</a></td>
+                <td><span class="badge badge-blue">Business Unit</span></td>
+                <td class="cell-muted">—</td>
+                <td class="cell-muted">Controls, Compliance</td>
+                <td><span class="badge badge-blue">Yes</span></td>
+                <td class="cell-muted">2</td>
+                <td><button class="btn btn-ghost btn-sm" style="padding:3px 5px;">···</button></td>
+              </tr>
+              <tr>
+                <td style="padding-left:1rem;"><a class="cell-link" href="#">Vendors</a></td>
+                <td><span class="badge badge-purple">Vendor</span></td>
+                <td class="cell-muted">—</td>
+                <td class="cell-muted">TPRM</td>
+                <td><span class="badge badge-blue">Yes</span></td>
+                <td class="cell-muted">4</td>
+                <td><button class="btn btn-ghost btn-sm" style="padding:3px 5px;">···</button></td>
+              </tr>
+              <tr>
+                <td style="padding-left:1rem;"><a class="cell-link" href="#">Products</a></td>
+                <td><span class="badge badge-gray">General</span></td>
+                <td class="cell-muted">—</td>
+                <td class="cell-muted">—</td>
+                <td><span class="badge badge-gray">No</span></td>
+                <td class="cell-muted">8</td>
+                <td><button class="btn btn-ghost btn-sm" style="padding:3px 5px;">···</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ═══ QUICKVIEW DRAWER ═══ -->
+      <div class="quickview-overlay" id="quickview" onclick="closeQuickview(event)">
+        <div class="quickview" onclick="event.stopPropagation()">
+          <div class="quickview-header">
+            <div class="quickview-header-left">
+              <div class="quickview-pretitle">Inventory Types</div>
+              <div class="quickview-title">Classification Suggestions</div>
+            </div>
+            <button class="quickview-close" onclick="closeQuickview()">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+
+          <div class="quickview-body">
+            <!-- Context -->
+            <div class="quickview-context">
+              Most of your inventory types are classified as <strong>General</strong>, which limits the features available to them. The classification engine analyzed each type's <strong>name</strong> and <strong>module configuration</strong> to suggest a more specific class. Reclassifying unlocks hierarchy views, module-specific filtering, and structured workflows.
+            </div>
+
+            <!-- Stats -->
+            <div class="quickview-stats">
+              <div class="qv-stat">
+                <div class="qv-stat-val">4</div>
+                <div class="qv-stat-label">Suggestions</div>
+              </div>
+              <div class="qv-stat">
+                <div class="qv-stat-val" style="color:var(--luna-green-500);">2</div>
+                <div class="qv-stat-label">High confidence</div>
+              </div>
+              <div class="qv-stat">
+                <div class="qv-stat-val" style="color:var(--luna-orange-400);">2</div>
+                <div class="qv-stat-label">Medium confidence</div>
+              </div>
+            </div>
+
+            <!-- How it works -->
+            <div class="notice notice-teal" style="font: var(--luna-font-100);">
+              <div class="notice-icon"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+              <div class="notice-body">
+                <strong>How suggestions are determined:</strong> We match the type name against known patterns (e.g., "application" → IT System, "vendor" → Vendor) and cross-reference which modules the type is allowed on. No changes are made until you approve them.
+              </div>
+            </div>
+
+            <div class="quickview-section-label">Suggestions — select to apply</div>
+
+            <!-- Suggestion cards -->
+            <div class="suggestion-card card-selected" data-id="applications">
+              <div class="suggestion-card-header" onclick="toggleCard('applications')">
+                <div class="checkbox checked" style="pointer-events:none;"><svg width="9" height="9" fill="none" stroke="white" stroke-width="2.5" viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></div>
+                <div class="suggestion-card-name">Applications</div>
+                <div class="suggestion-card-arrow">
+                  <span class="badge badge-gray">General</span>
+                  <svg width="14" height="14" fill="none" stroke="var(--luna-gray-400)" stroke-width="2" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                  <span class="badge badge-teal">IT System</span>
+                </div>
+              </div>
+              <div class="suggestion-card-detail">
+                <span class="confidence-high">● High</span>
+                <span class="suggestion-card-reason">Name matches IT system patterns · Allowed on ITRM</span>
+              </div>
+            </div>
+
+            <div class="suggestion-card card-selected" data-id="vendors">
+              <div class="suggestion-card-header" onclick="toggleCard('vendors')">
+                <div class="checkbox checked" style="pointer-events:none;"><svg width="9" height="9" fill="none" stroke="white" stroke-width="2.5" viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></div>
+                <div class="suggestion-card-name">Third Party Vendors</div>
+                <div class="suggestion-card-arrow">
+                  <span class="badge badge-gray">General</span>
+                  <svg width="14" height="14" fill="none" stroke="var(--luna-gray-400)" stroke-width="2" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                  <span class="badge badge-purple">Vendor</span>
+                </div>
+              </div>
+              <div class="suggestion-card-detail">
+                <span class="confidence-high">● High</span>
+                <span class="suggestion-card-reason">Name matches vendor patterns · Allowed on TPRM</span>
+              </div>
+            </div>
+
+            <div class="suggestion-card" data-id="offices">
+              <div class="suggestion-card-header" onclick="toggleCard('offices')">
+                <div class="checkbox" style="pointer-events:none;"></div>
+                <div class="suggestion-card-name">Regional Offices</div>
+                <div class="suggestion-card-arrow">
+                  <span class="badge badge-gray">General</span>
+                  <svg width="14" height="14" fill="none" stroke="var(--luna-gray-400)" stroke-width="2" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                  <span class="badge badge-green">Location</span>
+                </div>
+              </div>
+              <div class="suggestion-card-detail">
+                <span class="confidence-medium">● Medium</span>
+                <span class="suggestion-card-reason">Name contains "office" — location pattern match</span>
+              </div>
+            </div>
+
+            <div class="suggestion-card" data-id="departments">
+              <div class="suggestion-card-header" onclick="toggleCard('departments')">
+                <div class="checkbox" style="pointer-events:none;"></div>
+                <div class="suggestion-card-name">Departments</div>
+                <div class="suggestion-card-arrow">
+                  <span class="badge badge-gray">General</span>
+                  <svg width="14" height="14" fill="none" stroke="var(--luna-gray-400)" stroke-width="2" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                  <span class="badge badge-blue">Business Unit</span>
+                </div>
+              </div>
+              <div class="suggestion-card-detail">
+                <span class="confidence-medium">● Medium</span>
+                <span class="suggestion-card-reason">Name contains "department" — business unit pattern match</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="quickview-footer">
+            <div class="quickview-footer-left" id="qv-footer-count">2 of 4 selected</div>
+            <div class="quickview-footer-right">
+              <button class="btn btn-ghost" onclick="closeQuickview()">Cancel</button>
+              <button class="btn btn-teal" onclick="applyFromQuickview()">Apply Selected</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ═══════════════════════════════
+         PAGE: EDIT (Applications)
+    ═══════════════════════════════ -->
+    <div class="page" id="page-edit-applications">
+      <div class="body-main">
+        <div class="edit-view-header">
+          <div>
+            <a class="edit-view-back" href="#" onclick="showPage('list');return false;">← Inventory Types</a>
+            <div class="edit-heading">Applications</div>
+          </div>
+          <div class="list-view-actions">
+            <button class="btn btn-ghost" onclick="showPage('list')">Cancel</button>
+            <button class="btn btn-blue">Save</button>
+          </div>
+        </div>
+        <div class="edit-view">
+          <div class="inline-suggestion" id="edit-banner-applications">
+            <div class="inline-suggestion-icon"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
+            <div class="inline-suggestion-body">
+              <div class="inline-suggestion-title">This type looks like it should be an IT System</div>
+              <div class="inline-suggestion-desc">"Applications" is allowed on ITRM and its name matches IT system patterns. Reclassifying unlocks hierarchy views and full ITRM integration.</div>
+              <div class="inline-suggestion-actions">
+                <button class="btn btn-teal btn-sm" onclick="openModal('applications')">Reclassify to IT System</button>
+                <button class="btn btn-ghost btn-sm" onclick="document.getElementById('edit-banner-applications').style.display='none'">Dismiss</button>
+              </div>
+            </div>
+          </div>
+          <div class="form-section">
+            <div class="form-section-heading">General</div>
+            <div class="field-row"><div class="field-label">Name</div><div><input class="field-input" value="Applications" /></div></div>
+            <div class="field-row"><div class="field-label">Inventory Class</div><div><select class="field-input"><option selected>General</option><option>Business Unit</option><option>IT System</option><option>Location</option><option>Vendor</option></select><div class="field-hint">Controls which modules and features this type can access.</div></div></div>
+            <div class="field-row"><div class="field-label">Allowed On</div><div><input class="field-input field-input-disabled" value="ITRM, Controls" disabled /></div></div>
+            <div class="field-row"><div class="field-label">Display Order</div><div><input class="field-input" value="3" type="number" style="max-width:6rem;" /></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════
+         PAGE: EDIT (Vendors)
+    ═══════════════════════════════ -->
+    <div class="page" id="page-edit-vendors">
+      <div class="body-main">
+        <div class="edit-view-header">
+          <div>
+            <a class="edit-view-back" href="#" onclick="showPage('list');return false;">← Inventory Types</a>
+            <div class="edit-heading">Third Party Vendors</div>
+          </div>
+          <div class="list-view-actions">
+            <button class="btn btn-ghost" onclick="showPage('list')">Cancel</button>
+            <button class="btn btn-blue">Save</button>
+          </div>
+        </div>
+        <div class="edit-view">
+          <div class="inline-suggestion" id="edit-banner-vendors">
+            <div class="inline-suggestion-icon"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg></div>
+            <div class="inline-suggestion-body">
+              <div class="inline-suggestion-title">This type looks like it should be a Vendor</div>
+              <div class="inline-suggestion-desc">"Third Party Vendors" is allowed on TPRM and its name matches vendor patterns. Reclassifying enables full TPRM integration and vendor hierarchy views.</div>
+              <div class="inline-suggestion-actions">
+                <button class="btn btn-teal btn-sm" onclick="openModal('vendors')">Reclassify to Vendor</button>
+                <button class="btn btn-ghost btn-sm" onclick="document.getElementById('edit-banner-vendors').style.display='none'">Dismiss</button>
+              </div>
+            </div>
+          </div>
+          <div class="form-section">
+            <div class="form-section-heading">General</div>
+            <div class="field-row"><div class="field-label">Name</div><div><input class="field-input" value="Third Party Vendors" /></div></div>
+            <div class="field-row"><div class="field-label">Inventory Class</div><div><select class="field-input"><option selected>General</option><option>Business Unit</option><option>IT System</option><option>Location</option><option>Vendor</option></select><div class="field-hint">Controls which modules and features this type can access.</div></div></div>
+            <div class="field-row"><div class="field-label">Allowed On</div><div><input class="field-input field-input-disabled" value="TPRM, Controls" disabled /></div></div>
+            <div class="field-row"><div class="field-label">Display Order</div><div><input class="field-input" value="5" type="number" style="max-width:6rem;" /></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /body -->
+</div><!-- /Layout -->
+
+<!-- ── Single confirm modal ── -->
+<div class="modal-backdrop" id="modal-single">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-single-title">Confirm Reclassification</div>
+      <button class="modal-close" onclick="closeModal('modal-single')"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div id="modal-single-body"></div>
+      <div class="notice notice-blue" style="font: var(--luna-font-100);">
+        <div class="notice-icon"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+        <div class="notice-body">Existing inventory items under this type are unaffected. Only the classification — and which features are available — will change.</div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-single')">Cancel</button>
+      <button class="btn btn-teal" onclick="confirmSingle()">Reclassify</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Bulk confirm modal ── -->
+<div class="modal-backdrop" id="modal-bulk">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Apply Reclassifications</div>
+      <button class="modal-close" onclick="closeModal('modal-bulk')"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body" id="modal-bulk-body"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-bulk')">Cancel</button>
+      <button class="btn btn-teal" onclick="confirmBulk()">Apply Changes</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast">
+  <svg width="16" height="16" fill="none" stroke="var(--luna-green-400)" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+  <span id="toast-text"></span>
+</div>
+
+<script>
+  /* ── Page routing ── */
+  function showPage(name) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + name).classList.add('active');
+    const labels = { list:'Inventory Types', 'edit-applications':'Applications', 'edit-vendors':'Third Party Vendors' };
+    document.getElementById('breadcrumb-current').textContent = labels[name] || 'Inventory Types';
+  }
+
+  /* ── QuickView ── */
+  function openQuickview() {
+    document.getElementById('quickview').classList.add('open');
+  }
+  function closeQuickview(e) {
+    if (e && e.target !== document.getElementById('quickview')) return;
+    document.getElementById('quickview').classList.remove('open');
+  }
+
+  /* ── Card toggle in quickview ── */
+  const cardState = { applications: true, vendors: true, offices: false, departments: false };
+
+  function toggleCard(id) {
+    cardState[id] = !cardState[id];
+    const card = document.querySelector(`.suggestion-card[data-id="${id}"]`);
+    const cb = card.querySelector('.checkbox');
+    if (cardState[id]) {
+      card.classList.add('card-selected');
+      cb.classList.add('checked');
+      cb.innerHTML = '<svg width="9" height="9" fill="none" stroke="white" stroke-width="2.5" viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg>';
+    } else {
+      card.classList.remove('card-selected');
+      cb.classList.remove('checked');
+      cb.innerHTML = '';
+    }
+    updateQvFooter();
+  }
+
+  function updateQvFooter() {
+    const sel = Object.values(cardState).filter(Boolean).length;
+    document.getElementById('qv-footer-count').textContent = sel + ' of 4 selected';
+  }
+
+  function applyFromQuickview() {
+    const sel = Object.entries(cardState).filter(([,v]) => v).map(([id]) => id);
+    if (!sel.length) return;
+
+    const items = sel.map(id => { const c = cfgs[id]; return `
+      <div class="modal-change-row" style="margin-bottom:0.5rem;">
+        <div style="flex:1;min-width:0">
+          <div class="modal-change-label">${c.title.replace('Reclassify ','').replace(/"/g,'')}</div>
+          <div style="display:flex;align-items:center;gap:0.5rem;margin-top:0.25rem;">
+            <span class="badge ${c.fb}">${c.from}</span>
+            <svg width="14" height="14" fill="none" stroke="var(--luna-gray-400)" stroke-width="2" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            <span class="badge ${c.tb}">${c.to}</span>
+          </div>
+        </div>
+      </div>`; }).join('');
+    document.getElementById('modal-bulk-body').innerHTML = items + `
+      <div class="notice notice-blue" style="font:var(--luna-font-100);margin-top:0.25rem;">
+        <div class="notice-icon"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+        <div class="notice-body">You are about to reclassify <strong>${sel.length} inventory type${sel.length>1?'s':''}</strong>. Existing items are unaffected.</div>
+      </div>`;
+    document.getElementById('modal-bulk').classList.add('open');
+  }
+
+  function confirmBulk() {
+    closeModal('modal-bulk');
+    closeQuickview();
+    const n = Object.values(cardState).filter(Boolean).length;
+    showToast(n + ' type' + (n>1?'s':'') + ' reclassified successfully.');
+  }
+
+  /* ── Single modal ── */
+  const cfgs = {
+    applications: { title:'Reclassify "Applications"', from:'General', to:'IT System', fb:'badge-gray', tb:'badge-teal' },
+    vendors:      { title:'Reclassify "Third Party Vendors"', from:'General', to:'Vendor', fb:'badge-gray', tb:'badge-purple' },
+    offices:      { title:'Reclassify "Regional Offices"', from:'General', to:'Location', fb:'badge-gray', tb:'badge-green' },
+    departments:  { title:'Reclassify "Departments"', from:'General', to:'Business Unit', fb:'badge-gray', tb:'badge-blue' },
+  };
+  let currentType = null;
+
+  function openModal(type) {
+    currentType = type;
+    const c = cfgs[type];
+    document.getElementById('modal-single-title').textContent = c.title;
+    document.getElementById('modal-single-body').innerHTML = `
+      <div class="modal-change-row">
+        <div style="flex:1"><div class="modal-change-label">From</div><div class="modal-change-val"><span class="badge ${c.fb}">${c.from}</span></div></div>
+        <div class="modal-arrow"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
+        <div style="flex:1"><div class="modal-change-label">To</div><div class="modal-change-val"><span class="badge ${c.tb}">${c.to}</span></div></div>
+      </div>`;
+    document.getElementById('modal-single').classList.add('open');
+  }
+
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+  function confirmSingle() {
+    closeModal('modal-single');
+    showToast('Reclassification applied successfully.');
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    document.getElementById('toast-text').textContent = msg;
+    t.style.opacity = '1'; t.style.transform = 'translateY(0)';
+    setTimeout(() => { t.style.opacity = '0'; t.style.transform = 'translateY(8px)'; }, 3000);
+  }
+</script>
+</body>
+</html>
